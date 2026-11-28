@@ -290,8 +290,11 @@
   /* ---------- 전투 장면 재생 (위성지도 + 배 방향) ---------- */
   var SCENES = window.HISTORY_SCENES || {};
   function angDiff(a, b) { return ((b - a + 540) % 360) - 180; }
+  /* 조선 배는 판옥선 위에서 본 모양(납작한 뱃머리, 2층 판옥, 노), 일본 배는 뾰족한 배 모양 */
+  var PANOK = '<svg viewBox="0 0 22 30"><path class="oar" d="M3 11 L0.5 10 M3 15 L0.5 14 M3 19 L0.5 18 M3 23 L0.5 22 M19 11 L21.5 10 M19 15 L21.5 14 M19 19 L21.5 18 M19 23 L21.5 22"/><path class="h" d="M5 6 L17 6 Q19 6 19 9 L19 23 Q19 27.5 16 29 L6 29 Q3 27.5 3 23 L3 9 Q3 6 5 6 Z"/><rect class="dk" x="6" y="12" width="10" height="11" rx="1.2"/><path class="dk" d="M8 14.5 H14 M8 17.5 H14 M8 20.5 H14"/><path d="M11 0.8 L16 6 L6 6 Z" fill="#fff" fill-opacity=".95"/></svg>';
+  var JPSHIP = '<svg viewBox="0 0 22 30"><path class="h" d="M11 1 L19 11 L17 28 L5 28 L3 11 Z"/><path d="M11 1 L15 8 L7 8 Z" fill="#fff" fill-opacity=".92"/></svg>';
   function shipHtml(s) {
-    return '<div class="ship ' + s.side + (s.flag ? " flag" : "") + (s.st ? " " + s.st : "") + '"><svg viewBox="0 0 22 30"><path class="h" d="M11 1 L19 11 L17 28 L5 28 L3 11 Z"/><path d="M11 1 L15 8 L7 8 Z" fill="#fff" fill-opacity=".92"/></svg></div>';
+    return '<div class="ship ' + s.side + (s.flag ? " flag" : "") + (s.st ? " " + s.st : "") + '">' + (s.side === "joseon" ? PANOK : JPSHIP) + '</div>';
   }
   function bearingOf(a, b) { var dy = b[0] - a[0], dx = (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180); return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; }
   function sceneRefs(sc) {
