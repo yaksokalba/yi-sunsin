@@ -230,17 +230,14 @@
       e("p", { className: "note" }, "울돌목은 진도와 육지 사이의 좁은 바닷길이에요. 그림은 물길이 좁아지는 모습을 알아보기 쉽게 그린 개략도예요."));
   }
   function visList(arr) { return typeof onlyOk === "function" ? onlyOk(arr) : arr; }
-  /* 위성지도(Leaflet) — 외부에 올린 페이지에서만 동작 */
+  /* 지도(Leaflet) — 외부에 올린 페이지에서만 동작 */
   var GEO = window.HISTORY_GEO;
   function SatMap(p) {
     var host = useRef(null), st = useRef({}), _f = useState(false), failed = _f[0], setFailed = _f[1];
     useEffect(function () {
       var L = window.L; if (!L || !host.current) { setFailed(true); return undefined; }
       var map = L.map(host.current, { zoomControl: true, attributionControl: true, minZoom: 6, maxZoom: 15 });
-      var sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 15, attribution: "위성: Esri, Maxar, Earthstar Geographics" });
-      var osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 15, attribution: "© OpenStreetMap" });
-      sat.addTo(map);
-      L.control.layers({ "위성": sat, "일반": osm }, null, { position: "topright", collapsed: true }).addTo(map);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 15, attribution: "© OpenStreetMap" }).addTo(map);
       map.fitBounds(GEO.overview.bounds);
       var layer = L.layerGroup().addTo(map), shade = L.layerGroup().addTo(map);
       EVENTS.forEach(function (ev) {
@@ -267,8 +264,8 @@
       } else map.flyToBounds(GEO.overview.bounds, { duration: 1.2 });
     }, [p.selectedId]);
     if (failed) return e("p", { className: "note" }, "지도 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.");
-    return e("div", { className: "satwrap" }, e("div", { ref: host, className: "satmap", role: "region", "aria-label": "남해안 위성지도" }),
-      e("p", { className: "mapnote2" }, "위성사진 위에 해전 위치를 표시했어요. 빨간 점은 위치가 비교적 알려진 곳, 노란 점은 정확한 지점을 알기 어려워 ‘추정 해역’으로 표시한 곳이에요."));
+    return e("div", { className: "satwrap" }, e("div", { ref: host, className: "satmap", role: "region", "aria-label": "남해안 지도" }),
+      e("p", { className: "mapnote2" }, "지도 위에 해전 위치를 표시했어요. 빨간 점은 위치가 비교적 알려진 곳, 노란 점은 정확한 지점을 알기 어려워 ‘추정 해역’으로 표시한 곳이에요."));
   }
   function MapScreen(p) {
     var sel = p.sel && EV[p.sel];
@@ -293,8 +290,9 @@
   /* 조선 배는 판옥선 위에서 본 모양(납작한 뱃머리, 2층 판옥, 노), 일본 배는 뾰족한 배 모양 */
   var PANOK = '<svg viewBox="0 0 22 30"><path class="oar" d="M3 11 L0.5 10 M3 15 L0.5 14 M3 19 L0.5 18 M3 23 L0.5 22 M19 11 L21.5 10 M19 15 L21.5 14 M19 19 L21.5 18 M19 23 L21.5 22"/><path class="h" d="M5 6 L17 6 Q19 6 19 9 L19 23 Q19 27.5 16 29 L6 29 Q3 27.5 3 23 L3 9 Q3 6 5 6 Z"/><rect class="dk" x="6" y="12" width="10" height="11" rx="1.2"/><path class="dk" d="M8 14.5 H14 M8 17.5 H14 M8 20.5 H14"/><path d="M11 0.8 L16 6 L6 6 Z" fill="#fff" fill-opacity=".95"/></svg>';
   var JPSHIP = '<svg viewBox="0 0 22 30"><path class="h" d="M11 1 L19 11 L17 28 L5 28 L3 11 Z"/><path d="M11 1 L15 8 L7 8 Z" fill="#fff" fill-opacity=".92"/></svg>';
+  var TURTLE = '<svg viewBox="0 0 22 30"><path class="oar" d="M3 11 L0.5 10 M3 15 L0.5 14 M3 19 L0.5 18 M3 23 L0.5 22 M19 11 L21.5 10 M19 15 L21.5 14 M19 19 L21.5 18 M19 23 L21.5 22"/><path class="h" d="M11 5.5 Q19.5 6 19.5 15 L19 23 Q18 29 11 29 Q4 29 3 23 L2.5 15 Q2.5 6 11 5.5 Z"/><path class="dk" d="M11 8 L11 27 M6 12 L16 12 M5.5 17 L16.5 17 M6 22 L16 22"/><circle cx="11" cy="3.2" r="2.6" fill="#fff" fill-opacity=".95"/></svg>';
   function shipHtml(s) {
-    return '<div class="ship ' + s.side + (s.flag ? " flag" : "") + (s.st ? " " + s.st : "") + '">' + (s.side === "joseon" ? PANOK : JPSHIP) + '</div>';
+    return '<div class="ship ' + s.side + (s.flag ? " flag" : "") + (s.st ? " " + s.st : "") + '">' + (s.side === "joseon" ? (s.turtle ? TURTLE : PANOK) : JPSHIP) + '</div>';
   }
   function bearingOf(a, b) { var dy = b[0] - a[0], dx = (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180); return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; }
   function sceneRefs(sc) {
@@ -318,9 +316,7 @@
       var map = L.map(host.current, { zoomControl: true, minZoom: 6, maxZoom: 16, zoomSnap: 0.5 });
       function sizeShips() { var z = map.getZoom(), w = z >= 14.5 ? 24 : z >= 13.5 ? 19 : z >= 12.5 ? 16 : z >= 11.5 ? 13 : 11; host.current.style.setProperty("--sw", w + "px"); host.current.style.setProperty("--sh", Math.round(w * 1.35) + "px"); }
       map.on("zoom", sizeShips); sizeShips();
-      var sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "위성: Esri, Maxar, Earthstar Geographics" });
-      var osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 16, attribution: "© OpenStreetMap" });
-      sat.addTo(map); L.control.layers({ "위성": sat, "일반": osm }, null, { position: "topright", collapsed: true }).addTo(map);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 16, attribution: "© OpenStreetMap" }).addTo(map);
       var first = sc.steps[0].view; map.setView(first.center, first.zoom);
       st.current.map = map; st.current.lines = L.layerGroup().addTo(map); st.current.labels = L.layerGroup().addTo(map);
       setTimeout(function () { map.invalidateSize(); }, 200);
@@ -382,7 +378,7 @@
     return e("div", { className: "screen" }, e("h2", null, sc.title),
       e("p", { className: "note" }, "단계를 넘기면 배가 움직여요. 지도는 손가락으로 움직이고 확대할 수 있어요."),
       failed ? e("p", { className: "note" }, "지도 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.") : e("div", { ref: host, className: "satmap tall", role: "region", "aria-label": sc.title + " 위성지도" }),
-      e("div", { className: "legend2" }, e("span", null, e("i", { className: "lg-j" }), "조선 판옥선"), e("span", null, e("i", { className: "lg-f" }), "이순신 지휘선"), e("span", null, e("i", { className: "lg-e" }), "일본 배"), e("span", null, "▲ 뱃머리 방향")),
+      e("div", { className: "legend2" }, e("span", null, e("i", { className: "lg-j" }), "조선 판옥선"), e("span", null, e("i", { className: "lg-f" }), "이순신 지휘선"), e("span", null, e("i", { className: "lg-j" }), "거북선(둥근 등딱지·용머리)"), e("span", null, e("i", { className: "lg-e" }), "일본 배"), e("span", null, "▲ 뱃머리 방향")),
       e("div", { className: "stepbar" },
         e(Btn, { disabled: idx2 === 0, onClick: function () { setAuto(false); setIdx(idx2 - 1); } }, "‹ 이전"),
         e("span", { className: "stepno" }, (idx2 + 1) + " / " + sc.steps.length),
@@ -427,7 +423,7 @@
       e("div", { className: "dhead" }, e("h2", { id: "dtitle" }, ev.name),
         e("p", { className: "dmeta" }, "📅 " + ev.dateText), e("p", { className: "dmeta" }, "📍 " + ev.placeText), e("p", { className: "oneline" }, ev.summary)),
       e(MapView, { mode: "detail", events: EVENTS, event: ev, phase: phase, focusPlace: fp }),
-      SCENES[ev.id] ? e(Btn, { kind: "primary", onClick: function () { p.go("scene", { id: ev.id }); } }, "▶ 전투 장면 보기 (위성지도)") : null,
+      SCENES[ev.id] ? e(Btn, { kind: "primary", onClick: function () { p.go("scene", { id: ev.id }); } }, "▶ 전투 장면 보기 (지도)") : null,
       e("div", { className: "card phase" },
         e("h4", null, "병력·선박 수"),
         e("ul", null, ev.forces.filter(ok).map(function (f, j) { return e("li", { key: j }, e(SideIcon, { side: f.side }), " " + f.label + ": " + f.count); }))),
