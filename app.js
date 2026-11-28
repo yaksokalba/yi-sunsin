@@ -299,7 +299,7 @@
     useEffect(function () {
       var L = window.L; if (!L || !host.current) { setFailed(true); return undefined; }
       var map = L.map(host.current, { zoomControl: true, minZoom: 6, maxZoom: 16, zoomSnap: 0.5 });
-      function sizeShips() { var z = map.getZoom(), w = z >= 13.5 ? 24 : z >= 12.5 ? 19 : z >= 11.5 ? 15 : 12; host.current.style.setProperty("--sw", w + "px"); host.current.style.setProperty("--sh", Math.round(w * 1.35) + "px"); }
+      function sizeShips() { var z = map.getZoom(), w = z >= 14.5 ? 24 : z >= 13.5 ? 19 : z >= 12.5 ? 16 : z >= 11.5 ? 13 : 11; host.current.style.setProperty("--sw", w + "px"); host.current.style.setProperty("--sh", Math.round(w * 1.35) + "px"); }
       map.on("zoom", sizeShips); sizeShips();
       var sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "위성: Esri, Maxar, Earthstar Geographics" });
       var osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 16, attribution: "© OpenStreetMap" });
@@ -330,12 +330,12 @@
           var a = ln.pts[ln.pts.length - 2], b = ln.pts[ln.pts.length - 1];
           L.marker(b, { icon: L.divIcon({ className: "shipwrap", html: '<div class="arrowhd" style="transform:rotate(' + bearingOf(a, b) + 'deg);color:' + col + '">▲</div>', iconSize: [20, 20], iconAnchor: [10, 10] }), interactive: false }).addTo(S.lines);
         }
-        if (ln.label) { var mid = ln.pts[Math.floor(ln.pts.length / 2)]; L.marker(mid, { icon: L.divIcon({ className: "sclabel", html: ln.label, iconSize: [90, 16], iconAnchor: [-6, 8] }), interactive: false }).addTo(S.labels); }
+        if (ln.label) { var mid = ln.kind === "formation" ? ln.pts[0] : ln.pts[Math.floor(ln.pts.length / 2)]; L.marker(mid, { icon: L.divIcon({ className: "sclabel", html: ln.label, iconSize: [90, 16], iconAnchor: [-6, 8] }), interactive: false }).addTo(S.labels); }
       });
       (step.labels || []).forEach(function (lb) { L.marker(lb.ll, { icon: L.divIcon({ className: "sclabel big", html: lb.text, iconSize: [110, 18], iconAnchor: [55, 9] }), interactive: false }).addTo(S.labels); });
       if (step.current) {
         var c = step.current;
-        L.marker(c.ll, { icon: L.divIcon({ className: "shipwrap", html: '<div class="cur" style="transform:rotate(' + c.hd + 'deg)">' + (c.still ? "●" : "➤") + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(S.labels);
+        L.marker(c.ll, { icon: L.divIcon({ className: "shipwrap", html: '<div class="cur" style="transform:rotate(' + (c.still ? 0 : c.hd - 90) + 'deg)">' + (c.still ? "●" : "➤") + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] }), interactive: false }).addTo(S.labels);
         L.marker(c.ll, { icon: L.divIcon({ className: "sclabel cur2", html: c.text, iconSize: [120, 16], iconAnchor: [60, -10] }), interactive: false }).addTo(S.labels);
       }
       map.flyTo(step.view.center, step.view.zoom, { duration: 1.3 });
