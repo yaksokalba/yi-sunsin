@@ -153,7 +153,7 @@
   /* ---------- 연표 ---------- */
   function Timeline(p) {
     var years = {};
-    D.timeline.filter(function (t) { return t.tag === "verified"; }).forEach(function (t) { var y = t.date.slice(0, 4); (years[y] = years[y] || []).push(t); });
+    D.timeline.filter(function (t) { return t.tag === "verified"; }).map(function (t, i) { return { t: t, i: i }; }).sort(function (a, b) { return a.t.date < b.t.date ? -1 : a.t.date > b.t.date ? 1 : a.i - b.i; }).map(function (o) { return o.t; }).forEach(function (t) { var y = t.date.slice(0, 4); (years[y] = years[y] || []).push(t); });
     return e("div", { className: "screen" }, e("h2", null, "연표"),
       e("p", { className: "note" }, "날짜는 자료에 적힌 대로 썼어요."),
       Object.keys(years).sort().map(function (y) {

@@ -641,23 +641,23 @@ window.HISTORY_DATA = {
 
   /* ---------- 연표 ---------- */
   timeline: [
-    {"date": "1592-05-07", "label": "5월 7일 · 합포해전", "eventId": "happo", "tag": "verified"},
-    {"date": "1592-05-08", "label": "5월 8일 · 적진포해전", "eventId": "jeokjinpo", "tag": "verified"},
-    {"date": "1592-05-29", "label": "5월 29일 · 사천해전(거북선 첫 실전)", "eventId": "sacheon", "tag": "verified"},
-    {"date": "1592-06-02", "label": "6월 2일 · 당포해전", "eventId": "dangpo", "tag": "verified"},
-    {"date": "1592-06-05", "label": "6월 5일 · 당항포해전", "eventId": "danghangpo", "tag": "verified"},
-    {"date": "1592-06-07", "label": "6월 7일 · 율포해전", "eventId": "yulpo", "tag": "verified"},
-    {"date": "1592-07-10", "label": "7월 · 안골포해전(한산도대첩 뒤)", "eventId": "angolpo", "tag": "verified"},
-    {"date": "1592-09-01", "label": "9월 1일 · 부산포해전", "eventId": "busanpo", "tag": "verified"},
-    {"date": "1594-03-05", "label": "1594년 3월 · 제2차 당항포해전", "eventId": "danghangpo2", "tag": "verified"},
-    { date: "1592-05-07", label: "5월 7일 · 옥포해전", eventId: "okpo", tag: "verified" },
-    { date: "1592-07-05", label: "7월 5일 · 한산도대첩 전 합동 훈련", eventId: "hansan", tag: "verified" },
-    { date: "1592-07-07", label: "7월 7일 저녁 · 당포 도착", eventId: "hansan", tag: "verified" },
-    { date: "1592-07-08", label: "7월 8일 · 한산섬 앞바다에서 일본 수군 확인 → 한산도대첩", eventId: "hansan", tag: "verified" },
-    { date: "1597-09-15", label: "9월 15일 · 우수영으로 이동", eventId: "myeongnyang", tag: "verified" },
-    { date: "1597-09-16", label: "9월 16일 · 명량대첩", eventId: "myeongnyang", tag: "verified" },
-    { date: "1598-11-18", label: "11월 18일 밤 · 노량해전 시작(일본 500여 척 집결)", eventId: "noryang", tag: "verified" },
-    { date: "1598-11-19", label: "11월 19일 · 이순신이 관음포 쪽으로 도주하는 일본 배를 쫓다 쓰러졌다고 기록", eventId: "noryang", tag: "need" }
+    { "date": "1592-05-07", "label": "5월 7일 · 옥포해전", "eventId": "okpo", "tag": "verified" },
+    { "date": "1592-05-07", "label": "5월 7일 · 합포해전(옥포와 같은 날)", "eventId": "happo", "tag": "verified" },
+    { "date": "1592-05-08", "label": "5월 8일 · 적진포해전", "eventId": "jeokjinpo", "tag": "verified" },
+    { "date": "1592-05-29", "label": "5월 29일 · 사천해전(거북선 첫 실전)", "eventId": "sacheon", "tag": "verified" },
+    { "date": "1592-06-02", "label": "6월 2일 · 당포해전", "eventId": "dangpo", "tag": "verified" },
+    { "date": "1592-06-05", "label": "6월 5일 · 당항포해전", "eventId": "danghangpo", "tag": "verified" },
+    { "date": "1592-06-07", "label": "6월 7일 · 율포해전", "eventId": "yulpo", "tag": "verified" },
+    { "date": "1592-07-05", "label": "7월 5일 · 한산도대첩 전 합동 훈련", "eventId": "hansan", "tag": "verified" },
+    { "date": "1592-07-07", "label": "7월 7일 저녁 · 당포 도착", "eventId": "hansan", "tag": "verified" },
+    { "date": "1592-07-08", "label": "7월 8일 · 한산섬 앞바다에서 일본 수군 확인 → 한산도대첩", "eventId": "hansan", "tag": "verified" },
+    { "date": "1592-07-10", "label": "7월 · 안골포해전(한산도대첩 뒤)", "eventId": "angolpo", "tag": "verified" },
+    { "date": "1592-09-01", "label": "9월 1일 · 부산포해전", "eventId": "busanpo", "tag": "verified" },
+    { "date": "1594-03-05", "label": "1594년 3월 · 제2차 당항포해전", "eventId": "danghangpo2", "tag": "verified" },
+    { "date": "1597-09-15", "label": "9월 15일 · 우수영으로 이동", "eventId": "myeongnyang", "tag": "verified" },
+    { "date": "1597-09-16", "label": "9월 16일 · 명량대첩", "eventId": "myeongnyang", "tag": "verified" },
+    { "date": "1598-11-18", "label": "11월 18일 밤 · 노량해전 시작(일본 500여 척 집결)", "eventId": "noryang", "tag": "verified" },
+    { "date": "1598-11-19", "label": "11월 19일 · 이순신이 관음포 쪽으로 도주하는 일본 배를 쫓다 쓰러졌다고 기록", "eventId": "noryang", "tag": "need" }
   ],
 
   /* ---------- 준비 중인 후보 (검토 대기) ---------- */
