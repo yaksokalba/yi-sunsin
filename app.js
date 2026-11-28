@@ -294,6 +294,20 @@
     return '<div class="ship ' + s.side + (s.flag ? " flag" : "") + (s.st ? " " + s.st : "") + '"><svg viewBox="0 0 22 30"><path class="h" d="M11 1 L19 11 L17 28 L5 28 L3 11 Z"/><path d="M11 1 L15 8 L7 8 Z" fill="#fff" fill-opacity=".92"/></svg></div>';
   }
   function bearingOf(a, b) { var dy = b[0] - a[0], dx = (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180); return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; }
+  function sceneRefs(sc) {
+    var ids = []; if (sc.src) ids.push(sc.src);
+    (sc.refs || []).forEach(function (r) { if (ids.indexOf(r) < 0) ids.push(r); });
+    sc.steps.forEach(function (st) { st.text.forEach(function (t) { if (t.src && ids.indexOf(t.src) < 0) ids.push(t.src); }); });
+    return ids;
+  }
+  function Refs(p) {
+    var list = p.ids.map(function (id) { return SRC[id]; }).filter(Boolean);
+    if (!list.length) return null;
+    return e("section", { className: "foot refs" }, e("h4", null, "참고문헌"),
+      e("ol", { className: "reflist" }, list.map(function (s2) {
+        return e("li", { key: s2.id }, e("span", null, (s2.author ? s2.author + ", " : "") + "「" + s2.title + "」 " + (s2.org ? s2.org + " " : "")), s2.url ? e("a", { href: s2.url, target: "_blank", rel: "noopener noreferrer" }, "↗ 열람") : null);
+      })));
+  }
   function Scene(p) {
     var sc = SCENES[p.id], ev = EV[p.id], host = useRef(null), st = useRef({ ships: {} }), _i = useState(0), idx2 = _i[0], setIdx = _i[1], _a = useState(false), auto = _a[0], setAuto = _a[1], _f = useState(false), failed = _f[0], setFailed = _f[1];
     useEffect(function () {
@@ -375,7 +389,8 @@
       e("div", { className: "card preview", "aria-live": "polite" }, e("h3", null, step.title),
         step.text.map(function (t, i) { return t.kind === "doc" ? e("p", { key: i, className: "para" }, t.t) : e("p", { key: i, className: "sketchnote" }, "🖼 " + t.t); })),
       e("p", { className: "note" }, sc.note),
-      e(Btn, { kind: "primary", onClick: function () { p.go("detail", { id: p.id }); } }, ev.name + " 상세 보기"));
+      e(Btn, { kind: "primary", onClick: function () { p.go("detail", { id: p.id }); } }, ev.name + " 상세 보기"),
+      e(Refs, { ids: sceneRefs(sc) }));
   }
 
   function MapLinks(p) {
@@ -422,7 +437,7 @@
         e(Btn, { disabled: !next, onClick: function () { p.replace("detail", { id: next.id }); } }, next ? "다음 해전: " + next.name + " →" : "다음 해전 없음")),
       e(Btn, { kind: "gold", onClick: function () { p.go("life", { chapter: ev.chapter }); } }, "이때 이순신의 삶 보기"),
       e("section", { className: "foot" },
-        e("button", { className: "fold", "aria-expanded": showSrc, onClick: function () { setShowSrc(!showSrc); } }, "출처 보기 " + (showSrc ? "▲" : "▼")),
+        e("button", { className: "fold", "aria-expanded": showSrc, onClick: function () { setShowSrc(!showSrc); } }, "참고문헌 " + (showSrc ? "▲" : "▼")),
         showSrc ? e("div", { className: "foldbody srcs" },
           srcIds.map(function (id) {
             var s2 = SRC[id];
