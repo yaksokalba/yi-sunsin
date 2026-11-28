@@ -96,7 +96,7 @@
       kids.push(e("text", { key: "fpt", x: cx(fp.x), y: fp.y + 30 * k * 1.3, className: "halo plabel", textAnchor: "middle" }, fp.name));
     }
     kids.push(e("text", { key: "note", x: vb[0] + 4 * k, y: vb[1] + vb[3] - 6 * k, className: "mapnote" }, "개략도 · 해안선은 실제와 달라요"));
-    var label = detail && ev ? ev.name + " 지도(" + ({ before: "전투 전", during: "전투 중", after: "전투 후" })[p.phase] + ")" : "남해안 해전 개략도";
+    var label = detail && ev ? ev.name + " 위치" : "남해안 해전 개략도";
     return e("div", { className: "mapwrap" },
       e("svg", { viewBox: vb.join(" "), role: "img", "aria-label": label, className: "map", style: { "--k": k } }, kids),
       e("div", { className: "legend" },
@@ -400,30 +400,23 @@
       ch !== null ? e("div", { className: "answer", "aria-live": "polite" }, e("strong", null, ch === q.answer ? "맞아요! " : "아쉬워요. "), q.why, e("div", null, e(Btn, { onClick: function () { setCh(null); } }, "다시 풀기"))) : null);
   }
   function Detail(p) {
-    var ev = EV[p.id], _p = useState("before"), phase = _p[0], setPhase = _p[1], _f = useState(null), fp = _f[0], setFp = _f[1];
+    var ev = EV[p.id], phase = "during", _f = useState(null), fp = _f[0], setFp = _f[1];
     var _s = useState(false), showSrc = _s[0], setShowSrc = _s[1], _d = useState(false), deep = _d[0], setDeep = _d[1];
-    var i = EVENTS.indexOf(ev), prev = EVENTS[i - 1], next = EVENTS[i + 1], ph = ev.phases[phase];
+    var i = EVENTS.indexOf(ev), prev = EVENTS[i - 1], next = EVENTS[i + 1];
     useEffect(function () { p.setSel(ev.id); p.setLast({ type: "event", id: ev.id }); }, [ev.id]);
-    var PH = [["before", "전투 전"], ["during", "전투 중"], ["after", "전투 후"]];
-    var srcIds = []; ev.claims.forEach(function (c) { if (srcIds.indexOf(c.src) < 0) srcIds.push(c.src); });
+        var srcIds = []; ev.claims.forEach(function (c) { if (srcIds.indexOf(c.src) < 0) srcIds.push(c.src); });
     return e("div", { className: "screen detail" },
       e("div", { className: "dhead" }, e("h2", { id: "dtitle" }, ev.name),
         e("p", { className: "dmeta" }, "📅 " + ev.dateText), e("p", { className: "dmeta" }, "📍 " + ev.placeText), e("p", { className: "oneline" }, ev.summary)),
       e(MapView, { mode: "detail", events: EVENTS, event: ev, phase: phase, focusPlace: fp }),
       SCENES[ev.id] ? e(Btn, { kind: "primary", onClick: function () { p.go("scene", { id: ev.id }); } }, "▶ 전투 장면 보기 (위성지도)") : null,
-      e("div", { className: "tabs", role: "tablist", "aria-label": "전투 단계" }, PH.map(function (k) {
-        return e("button", { key: k[0], role: "tab", "aria-selected": phase === k[0], className: "tab" + (phase === k[0] ? " on" : ""), onClick: function () { setPhase(k[0]); } }, k[1]); })),
-      e("div", { className: "card phase", "aria-live": "polite" }, e("p", null, ph.caption),
-        e("h4", null, "확인된 움직임"),
-        ph.moves.filter(function (m) { return m.kind !== "est"; }).length ? e("ul", null, ph.moves.filter(function (m) { return m.kind !== "est"; }).map(function (m, j) { return e("li", { key: j }, e(SideIcon, { side: m.side }), " " + (m.note || (PL[m.from].name + " → " + PL[m.to].name)) ); })) :
-          e("p", { className: "small" }, "이 단계에서 지도에 그릴 이동은 없어요."),
+      e("div", { className: "card phase" },
         e("h4", null, "병력·선박 수"),
         e("ul", null, ev.forces.filter(ok).map(function (f, j) { return e("li", { key: j }, e(SideIcon, { side: f.side }), " " + f.label + ": " + f.count); }))),
       [["why", "왜 여기에서 싸웠을까?"], ["what", "무슨 일이 벌어졌을까?"], ["after", "그 뒤 뭐가 달라졌을까?"]].map(function (k) {
         return e("section", { key: k[0], className: "story" }, e("h3", null, k[1]), onlyOk(ev.sections[k[0]]).map(function (it, j) { return e(Para, { key: j, item: it }); }));
       }),
       ev.lifeScene && ok(ev.lifeScene) ? e("div", { className: "scene" }, e("h4", null, "삶의 장면 · " + ev.lifeScene.title), e(Para, { item: ev.lifeScene })) : null,
-      e(Quiz, { q: ev.quiz, id: ev.id, key: "quiz" + ev.id }),
       e("div", { className: "navrow" },
         e(Btn, { disabled: !prev, onClick: function () { p.replace("detail", { id: prev.id }); } }, prev ? "← 이전 해전: " + prev.name : "이전 해전 없음"),
         e(Btn, { disabled: !next, onClick: function () { p.replace("detail", { id: next.id }); } }, next ? "다음 해전: " + next.name + " →" : "다음 해전 없음")),
