@@ -210,5 +210,48 @@
         text: [d("투항한 일본 사람 준사가 일본 장수 마다시를 가리켰고, 그의 목을 베어 높이 매달자 일본 수군의 사기가 크게 떨어졌어요. 조선 수군이 현자총통과 화전으로 맹공을 퍼붓자 일본 수군은 물러났고, 적선 31척을 부쉈다고 해요.", "S3"), d("열 배가 넘는 적을 맞아 좁은 물길을 잘 이용해서 일본 수군이 서해로 올라가는 길을 막았어요.", "S3"), k("회색 배는 부서진 배예요.")] }
     ]
   };
-  window.HISTORY_SCENES = { okpo: okpo, happo: happo, hansan: hansan, myeongnyang: myeongnyang };
+  /* ───────── 적진포해전 (1592년 5월 8일) ─────────
+     위치는 고성 거류면 화당리·당동 일대(이순신포럼 비정)를 따랐다. 아직 위성 캡처로 바다·육지를 확인하지 못해,
+     기준점 JB 한 곳에서 미터 단위로 배치한 개략이다. 캡처를 받으면 JB·JDIR만 고쳐 맞춘다. */
+  var JB = [34.950, 128.405];                 // 일본 배가 정박한 포구 어귀(어림값)
+  function jl(dx, dy) { return [JB[0] + dy / 111000, JB[1] + dx / (111000 * Math.cos(JB[0] * Math.PI / 180))]; }
+  var JPW = 270;                              // 조선 배가 다가오는 방향(서쪽을 향함)
+  var JP_ANCH = [];                           // 일본 배 13척: 포구 어귀에 두 줄로 정박
+  (function () { var i; for (i = 0; i < 13; i++) JP_ANCH.push(jl(-120 + (i % 7) * 60 + (i > 6 ? 30 : 0), (i > 6 ? -90 : 0) + (jit(i, 2) - 0.5) * 30)); })();
+  var JP_SANK = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];  // 부서진 11척(나머지 2척은 남음)
+  function jeokShips(step) {
+    var js = function (pts, hd, pre) { return pts.map(function (p, i) { return { id: (pre || "j") + (i + 1), side: "joseon", ll: p, hd: typeof hd === "function" ? hd(p, i) : hd }; }); };
+    var flag = function (p, hd) { return [{ id: "jf", side: "joseon", flag: true, ll: p, hd: hd }]; };
+    var ej = function (st) { return JP_ANCH.map(function (p, i) { var o = { id: "e" + (i + 1), side: "japan", ll: p, hd: 200 + (jit(i, 5) - 0.5) * 60 }; if (st && JP_SANK.indexOf(i) >= 0) o.st = "sunk"; return o; }); };
+    var col = function (dx0, dy0, n) { var r = [], i; for (i = 0; i < n; i++) r.push(jl(dx0 + i * 90, dy0 + (i % 2) * 40)); return r; };
+    if (step === 1) return S([js(col(2600, 250, 9), JPW), flag(jl(2500, 330), JPW)]);
+    if (step === 2) { var line = []; for (var i = 0; i < 9; i++) line.push(jl(1300, -360 + i * 90)); return S([js(line, JPW), flag(jl(1450, 0), JPW), ej(false)]); }
+    if (step === 3) { var l3 = []; for (var k3 = 0; k3 < 9; k3++) l3.push(jl(900, -360 + k3 * 90)); return S([js(l3, JPW), flag(jl(1050, 0), JPW), ej(false)]); }
+    var groups = [[jl(520, -200), jl(540, -120), jl(520, -40)], [jl(500, 0), jl(520, 80), jl(500, 160)], [jl(480, 240), jl(500, 320), jl(480, 400)]];
+    var gj = S(groups).map(function (p, i) { return { id: "j" + (i + 1), side: "joseon", ll: p, hd: JPW }; });
+    if (step === 4) return S([gj, flag(jl(900, 90), JPW), ej(false)]);
+    var gj5 = S([[jl(260, -200), jl(250, -120), jl(280, -40)], [jl(250, 0), jl(260, 80), jl(250, 160)], [jl(240, 240), jl(260, 320), jl(240, 400)]]).map(function (p, i) { return { id: "j" + (i + 1), side: "joseon", ll: p, hd: JPW }; });
+    return S([gj5, flag(jl(700, 90), JPW), ej(true)]);
+  }
+  var JV = { center: jl(500, 100), zoom: 14 };
+  var jeokjinpo = {
+    id: "jeokjinpo", title: "적진포해전 — 첫 출동의 마무리", src: "S52", refs: ["S60", "S61"],
+    note: "조선 배는 대표로 판옥선 9척 + 지휘선만 그렸어요. 일본 배는 장계의 13척으로 그렸고, 그중 11척이 부서지는 것으로 표현했어요. 적진포의 위치는 학자마다 달라요(광도면 적덕리·거류면 당동리·화당리·동해면 적포). 여기서는 거류면 화당리 일대로 그렸고, 배의 위치와 방향은 모두 개략이에요.",
+    steps: [
+      { title: "① 고리량에 왜선이 있다는 보고 (5월 8일 이른 아침)", view: { center: jl(1800, 200), zoom: 12.5 }, ships: jeokShips(1),
+        text: [d("옥포·합포에서 이긴 조선 수군은 남포 앞바다에서 쉬고 있었어요. 8일 이른 아침, 진해 땅 고리량에 왜선이 정박해 있다는 보고를 받고 곧바로 출발했어요.", "S52"), d("안팎의 섬들을 협공하고 수색하면서 저도를 지났어요.", "S60"), k("그림의 배는 대표로 그린 거예요. 출발지와 지나온 길은 그리지 않았어요.")] },
+      { title: "② 적진포에 이르다 — 왜선 13척이 정박", view: { center: jl(900, 50), zoom: 13.5 }, ships: jeokShips(2), labels: [{ ll: jl(-120, 160), text: "적진포(화당리 일대)" }],
+        text: [d("고성 땅 적진포에 이르니 왜적의 큰 배와 중간 배 모두 13척이 바다 어귀에 정박해 있었어요.", "S60"), k("일본 배는 포구 어귀에 두 줄로 닿아 있는 모습으로 그렸어요.")] },
+      { title: "③ 일본군은 약탈하다 산으로 달아나다", view: JV, ships: jeokShips(3),
+        lines: [{ kind: "route", side: "japan", pts: [jl(-60, 40), jl(-260, 260)], label: "산으로" }, { kind: "route", side: "japan", pts: [jl(60, -20), jl(-120, 280)] }],
+        text: [d("일본군은 포구 안 민가를 약탈하다가 조선 수군의 위세를 보고 겁을 내어 산으로 올라갔어요.", "S60"), k("산으로 달아난 길은 문헌에 없어서 가까운 물가에서 내륙 쪽으로 어림해 그렸어요.")] },
+      { title: "④ 장수들이 배를 나눠 공격하다", view: JV, ships: jeokShips(4),
+        lines: [{ kind: "route", side: "joseon", pts: [jl(520, -120), jl(160, -80)], label: "공격" }, { kind: "route", side: "joseon", pts: [jl(500, 80), jl(160, 20)] }, { kind: "route", side: "joseon", pts: [jl(480, 320), jl(160, -60)] }],
+        text: [d("이순신의 명령으로 낙안군수 신호, 방답첨사 이순신, 녹도만호 정운 등 여러 장수와 군사들이 포구로 돌진했어요.", "S52"), d("각 장수가 배를 나누어 공격해 대부분을 부수고 불태웠어요.", "S60"), k("조선 배를 세 묶음으로 나누어 그렸어요.")] },
+      { title: "⑤ 11척을 부수다 — 더 쫓지는 않았어요", view: JV, ships: jeokShips(5),
+        text: [d("큰 배 9척과 중간 배 2척, 모두 11척을 부쉈어요. 일본군 일부는 육지로 도망쳤어요.", "S52"), d("싸움이 끝난 뒤 군사들은 아침을 먹고 쉬었어요.", "S60"), d("전투 직후 일본군에게 잡혔다 돌아온 사람에게서 적의 만행을 들은 장수들은 분개해 바로 쳐들어가려 했어요. 하지만 전라우수사 이억기의 함대가 아직 합류하지 않았고, 일본군이 있는 지형이 판옥선이 싸우기에 불리해서 후일을 도모했어요.", "S60"), k("회색 배는 부서진 11척이고, 남은 2척은 부서지지 않은 배로 그렸어요.")] }
+    ]
+  };
+
+  window.HISTORY_SCENES = { jeokjinpo: jeokjinpo, okpo: okpo, happo: happo, hansan: hansan, myeongnyang: myeongnyang };
 })();
