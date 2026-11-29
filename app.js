@@ -335,6 +335,7 @@
       Object.keys(S.ships).forEach(function (sid) { var m = S.ships[sid]; if (!targets[sid]) { if (m._icon) m._icon.style.opacity = 0; m._gone = true; } else { if (m._icon) m._icon.style.opacity = 1; m._gone = false; } from[sid] = { ll: m.getLatLng(), hd: m._hd }; });
       /* 선·글자 */
       S.lines.clearLayers(); S.labels.clearLayers();
+      if (step.overlay) { try { L.imageOverlay(step.overlay.src, step.overlay.bounds, { opacity: step.overlay.opacity || 0.5, interactive: false }).addTo(S.lines); } catch (err) {} }
       (step.lines || []).forEach(function (ln) {
         var col = ln.side === "japan" ? "#ff6b6b" : "#ffd24a";
         if (ln.kind === "formation") L.polyline(ln.pts, { color: "#ffd24a", weight: 3, opacity: .9 }).addTo(S.lines);
@@ -386,7 +387,8 @@
       e("div", { className: "chips" }, sc.steps.map(function (s2, i) { return e("button", { key: i, className: "chip" + (i === idx2 ? " on" : ""), "aria-pressed": i === idx2, onClick: function () { setAuto(false); setIdx(i); } }, String(i + 1)); }),
         e("button", { className: "chip" + (auto ? " on" : ""), "aria-pressed": auto, onClick: function () { if (!auto && idx2 >= sc.steps.length - 1) setIdx(0); setAuto(!auto); } }, auto ? "■ 멈춤" : "▶ 자동 재생")),
       e("div", { className: "card preview", "aria-live": "polite" }, e("h3", null, step.title),
-        step.text.map(function (t, i) { return t.kind === "doc" ? e("p", { key: i, className: "para" }, t.t) : e("p", { key: i, className: "sketchnote" }, "🖼 " + t.t); })),
+        step.text.map(function (t, i) { return t.kind === "doc" ? e("p", { key: i, className: "para" }, t.t) : e("p", { key: i, className: "sketchnote" }, "🖼 " + t.t); }),
+        step.figure ? e("figure", { className: "figure" }, e("img", { src: step.figure.src, alt: step.figure.alt || "" }), e("figcaption", null, step.figure.caption)) : null),
       e("p", { className: "note" }, sc.note),
       e(Btn, { kind: "primary", onClick: function () { p.go("detail", { id: p.id }); } }, ev.name + " 상세 보기"),
       e(Refs, { ids: sceneRefs(sc) }));
