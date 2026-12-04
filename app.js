@@ -301,7 +301,7 @@
   var JPSHIP = '<svg viewBox="0 0 22 30"><path class="h" d="M11 1 L19 11 L17 28 L5 28 L3 11 Z"/><path d="M11 1 L15 8 L7 8 Z" fill="#fff" fill-opacity=".92"/></svg>';
   var TURTLE = '<svg viewBox="0 0 22 30"><path class="oar" d="M3 11 L0.5 10 M3 15 L0.5 14 M3 19 L0.5 18 M3 23 L0.5 22 M19 11 L21.5 10 M19 15 L21.5 14 M19 19 L21.5 18 M19 23 L21.5 22"/><path class="h" d="M11 5.5 Q19.5 6 19.5 15 L19 23 Q18 29 11 29 Q4 29 3 23 L2.5 15 Q2.5 6 11 5.5 Z"/><path class="dk" d="M11 8 L11 27 M6 12 L16 12 M5.5 17 L16.5 17 M6 22 L16 22"/><circle cx="11" cy="3.2" r="2.6" fill="#fff" fill-opacity=".95"/></svg>';
   function shipHtml(s) {
-    return '<div class="ship ' + s.side + (s.flag ? " flag" : "") + (s.st ? " " + s.st : "") + '">' + (s.side === "joseon" ? (s.turtle ? TURTLE : PANOK) : JPSHIP) + '</div>';
+    return '<div class="ship ' + s.side + (s.flag ? " flag" : "") + (s.st ? " " + s.st : "") + '">' + (s.side === "joseon" || s.side === "ming" ? (s.turtle ? TURTLE : PANOK) : JPSHIP) + '</div>';
   }
   function bearingOf(a, b) { var dy = b[0] - a[0], dx = (b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180); return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360; }
   function sceneRefs(sc) {
@@ -346,7 +346,7 @@
       S.lines.clearLayers(); S.labels.clearLayers();
       if (step.overlay) { try { L.imageOverlay(step.overlay.src, step.overlay.bounds, { opacity: step.overlay.opacity || 0.5, interactive: false }).addTo(S.lines); } catch (err) {} }
       (step.lines || []).forEach(function (ln) {
-        var col = ln.side === "japan" ? "#ff6b6b" : "#ffd24a";
+        var col = ln.side === "japan" ? "#ff6b6b" : ln.side === "ming" ? "#3ddc84" : "#ffd24a";
         if (ln.kind === "formation") L.polyline(ln.pts, { color: "#ffd24a", weight: 3, opacity: .9 }).addTo(S.lines);
         else {
           L.polyline(ln.pts, { color: col, weight: 3, opacity: .9, dashArray: "8 8" }).addTo(S.lines);
@@ -388,7 +388,7 @@
     return e("div", { className: "screen" }, e("h2", null, sc.title),
       e("p", { className: "note" }, "단계를 넘기면 배가 움직여요. 지도는 손가락으로 움직이고 확대할 수 있어요."),
       failed ? e("p", { className: "note" }, "지도 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.") : e("div", { ref: host, className: "satmap tall", role: "region", "aria-label": sc.title + " 위성지도" }),
-      e("div", { className: "legend2" }, e("span", null, e("i", { className: "lg-j" }), "조선 판옥선"), e("span", null, e("i", { className: "lg-f" }), "이순신 지휘선"), e("span", null, e("i", { className: "lg-j" }), "거북선(둥근 등딱지·용머리)"), e("span", null, e("i", { className: "lg-e" }), "일본 배"), e("span", null, "▲ 뱃머리 방향")),
+      e("div", { className: "legend2" }, e("span", null, e("i", { className: "lg-j" }), "조선 판옥선"), e("span", null, e("i", { className: "lg-f" }), "이순신 지휘선"), e("span", null, e("i", { className: "lg-j" }), "거북선(둥근 등딱지·용머리)"), e("span", null, e("i", { className: "lg-e" }), "일본 배"), (p.id === "noryang" ? e("span", null, e("i", { className: "lg-m" }), "명나라 배") : null), e("span", null, "▲ 뱃머리 방향")),
       e("div", { className: "stepbar" },
         e(Btn, { disabled: idx2 === 0, onClick: function () { setAuto(false); setIdx(idx2 - 1); } }, "‹ 이전"),
         e("span", { className: "stepno" }, (idx2 + 1) + " / " + sc.steps.length),
