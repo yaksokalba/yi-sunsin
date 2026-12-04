@@ -143,11 +143,11 @@
     return e("div", { className: "screen" }, e("h2", null, "이순신의 삶"),
       e("p", { className: "note" }, "장을 눌러 펼쳐요. 확인한 자료가 있는 부분만 이야기로 썼어요."),
       D.chapters.map(function (c) {
-        var on = open === c.id, partial = c.status === "partial";
+        var on = open === c.id;
         return e("section", { key: c.id, id: "chap-" + c.id, className: "chap" + (on ? " open" : "") },
           e("button", { className: "chaphead", "aria-expanded": on, onClick: function () { toggle(c.id); } },
             e("span", { className: "no" }, c.no), e("span", { className: "ct" }, e("strong", null, c.title), e("small", null, c.years)),
-            e("span", { className: "tag " + (partial ? "tag-verified" : "tag-pending") }, partial ? "일부 확인" : "검토 대기")),
+            null),
           on ? e("div", { className: "chapbody" },
             c.story && onlyOk(c.story).length ? e("div", { className: "blk story" }, e("h4", null, "이야기로 읽기"), c.story.map(function (it, i) { return e(Para, { key: i, item: it }); })) : null,
             !c.story && c.blocks && [["what", "x"], ["situation", "x"], ["change", "x"]].some(function (k) { return onlyOk(c.blocks[k[0]]).length; }) ? [["what", "이때 무슨 일이 있었나"], ["situation", "이순신은 어떤 상황에 놓였나"], ["change", "그다음 무슨 일이 달라졌나"]].map(function (k) {
