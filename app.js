@@ -130,7 +130,7 @@
     useEffect(function () { if (p.params.chapter) { var el = document.getElementById("chap-" + p.params.chapter); if (el && el.scrollIntoView) el.scrollIntoView(); } }, []);
     function toggle(id) { var n = open === id ? null : id; setOpen(n); if (n) p.setLast({ type: "chapter", id: n }); }
     return e("div", { className: "screen" }, e("h2", null, "이순신의 삶"),
-      e("p", { className: "note" }, "장을 눌러 펼쳐요. 해전 이야기는 아래 ‘해전’ 메뉴에서 볼 수 있어요."),
+      e("p", { className: "note" }, "장을 눌러 펼쳐요. 확인한 자료가 있는 부분만 이야기로 썼어요."),
       D.chapters.map(function (c) {
         var on = open === c.id, partial = c.status === "partial";
         return e("section", { key: c.id, id: "chap-" + c.id, className: "chap" + (on ? " open" : "") },
