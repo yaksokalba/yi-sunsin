@@ -128,7 +128,18 @@
   function Life(p) {
     var _o = useState(p.params.chapter || null), open = _o[0], setOpen = _o[1];
     useEffect(function () { if (p.params.chapter) { var el = document.getElementById("chap-" + p.params.chapter); if (el && el.scrollIntoView) el.scrollIntoView(); } }, []);
-    function toggle(id) { var n = open === id ? null : id; setOpen(n); if (n) p.setLast({ type: "chapter", id: n }); }
+    var anchor = useRef(null);
+    useEffect(function () {
+      var a = anchor.current; anchor.current = null; if (!a) return;
+      var el = document.getElementById("chap-" + a.id); if (!el) return;
+      var d = el.getBoundingClientRect().top - a.top;
+      if (Math.abs(d) > 1) window.scrollBy(0, d);
+    }, [open]);
+    function toggle(id) {
+      var n = open === id ? null : id, el = document.getElementById("chap-" + id);
+      anchor.current = el ? { id: id, top: el.getBoundingClientRect().top } : null;
+      setOpen(n); if (n) p.setLast({ type: "chapter", id: n });
+    }
     return e("div", { className: "screen" }, e("h2", null, "이순신의 삶"),
       e("p", { className: "note" }, "장을 눌러 펼쳐요. 확인한 자료가 있는 부분만 이야기로 썼어요."),
       D.chapters.map(function (c) {
