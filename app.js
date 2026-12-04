@@ -130,7 +130,7 @@
     useEffect(function () { if (p.params.chapter) { var el = document.getElementById("chap-" + p.params.chapter); if (el && el.scrollIntoView) el.scrollIntoView(); } }, []);
     function toggle(id) { var n = open === id ? null : id; setOpen(n); if (n) p.setLast({ type: "chapter", id: n }); }
     return e("div", { className: "screen" }, e("h2", null, "이순신의 삶"),
-      e("p", { className: "note" }, "장을 눌러 펼쳐요. 확인한 자료가 있는 부분만 이야기로 썼어요."),
+      e("p", { className: "note" }, "장을 눌러 펼쳐요. 해전 이야기는 아래 ‘해전’ 메뉴에서 볼 수 있어요."),
       D.chapters.map(function (c) {
         var on = open === c.id, partial = c.status === "partial";
         return e("section", { key: c.id, id: "chap-" + c.id, className: "chap" + (on ? " open" : "") },
@@ -144,9 +144,7 @@
             }) : (c.story ? null : e("p", { className: "para" }, "이 장은 준비 중이에요.")),
             !c.story && c.extra && onlyOk(c.extra).length ? e("div", { className: "scene" }, e("h4", null, "이야기 더 보기"), c.extra.map(function (it, i) { return e(Para, { key: i, item: it }); })) : null,
             !c.story && c.scene && ok(c.scene) ? e("div", { className: "scene" }, e("h4", null, "삶의 장면 · " + c.scene.title), e(Para, { item: c.scene })) : null,
-            c.events.length ? e("div", { className: "chips" }, c.events.map(function (id) {
-              return e("button", { key: id, className: "btn gold", onClick: function () { p.go("detail", { id: id }); } }, EV[id].name + " 보기");
-            })) : null) : null);
+            null) : null);
       }));
   }
 
