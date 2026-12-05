@@ -121,7 +121,8 @@
       e("p", { className: "note" }, "자료로 확인한 이야기만 담았어요."),
       e("div", { className: "row2" },
         e("button", { className: "btn", onClick: function () { p.go("battles"); } }, "해전 목록"),
-        e("button", { className: "btn", onClick: function () { p.go("timeline"); } }, "연표")));
+        e("button", { className: "btn", onClick: function () { p.go("timeline"); } }, "연표")),
+      e("p", { className: "note", style: { textAlign: "center", marginTop: 18 } }, e("a", { href: "privacy.html", target: "_blank", rel: "noopener", style: { color: "inherit", textDecoration: "underline" } }, "개인정보처리방침")));
   }
 
   /* ---------- 일대기 ---------- */
